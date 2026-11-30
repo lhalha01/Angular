@@ -74,7 +74,7 @@ class TestMigracion:
     def test_marca_la_version_y_no_se_repite(self, db_path: Path):
         make_v4_db(db_path)
         init_db(db_path)
-        assert version(db_path) == SCHEMA_VERSION == 5
+        assert version(db_path) == SCHEMA_VERSION
         # lo que el usuario cambie después no se pisa al reiniciar
         client = TestClient(create_app(db_path))
         client.patch("/users/2", json={"role": "manager"})

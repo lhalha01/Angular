@@ -1,0 +1,24 @@
+<nav class="paginacion" aria-label="Paginación">
+  <button type="button" class="btn btn-outline" [disabled]="pagina() <= 1" (click)="cambiar.emit(pagina() - 1)">
+    Anterior
+  </button>
+  @for (p of paginas(); track p) {
+    <button
+      type="button"
+      class="page-btn"
+      [class.active]="p === pagina()"
+      [attr.aria-current]="p === pagina() ? 'page' : null"
+      (click)="cambiar.emit(p)"
+    >
+      {{ p }}
+    </button>
+  }
+  <button
+    type="button"
+    class="btn btn-outline"
+    [disabled]="pagina() >= totalPaginas()"
+    (click)="cambiar.emit(pagina() + 1)"
+  >
+    Siguiente
+  </button>
+</nav>

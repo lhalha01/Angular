@@ -1,0 +1,67 @@
+<form [formGroup]="form" class="card form" (ngSubmit)="onSubmit()" novalidate>
+  <div class="field">
+    <label for="firstName">Nombre *</label>
+    <input id="firstName" formControlName="firstName" autocomplete="given-name" />
+    @if (showErrors('firstName')) {
+      <small class="error">
+        @if (form.controls.firstName.hasError('required')) { El nombre es obligatorio. }
+        @else { Mínimo 2 caracteres. }
+      </small>
+    }
+  </div>
+
+  <div class="field">
+    <label for="lastName">Apellidos *</label>
+    <input id="lastName" formControlName="lastName" autocomplete="family-name" />
+    @if (showErrors('lastName')) {
+      <small class="error">
+        @if (form.controls.lastName.hasError('required')) { Los apellidos son obligatorios. }
+        @else { Mínimo 2 caracteres. }
+      </small>
+    }
+  </div>
+
+  <div class="field">
+    <label for="email">Email *</label>
+    <input id="email" type="email" formControlName="email" autocomplete="email" />
+    @if (form.controls.email.pending) {
+      <small class="hint">Comprobando disponibilidad…</small>
+    } @else if (showErrors('email')) {
+      <small class="error">
+        @if (form.controls.email.hasError('required')) { El email es obligatorio. }
+        @else if (form.controls.email.hasError('emailUnico')) { Ya existe un usuario con ese email. }
+        @else { Introduce un email válido. }
+      </small>
+    }
+  </div>
+
+  <div class="field">
+    <label for="phone">Teléfono</label>
+    <input id="phone" type="tel" formControlName="phone" autocomplete="tel" />
+    @if (showErrors('phone')) {
+      <small class="error">Formato no válido (dígitos, espacios y + - ( ) . x; entre 6 y 25 caracteres).</small>
+    }
+  </div>
+
+  <div class="field">
+    <label for="city">Ciudad</label>
+    <input id="city" formControlName="city" />
+  </div>
+
+  <div class="field">
+    <label for="company">Empresa</label>
+    <input id="company" formControlName="company" />
+  </div>
+
+  <div class="field">
+    <label for="website">Web</label>
+    <input id="website" formControlName="website" placeholder="ejemplo.com" />
+    @if (showErrors('website')) {
+      <small class="error">Introduce una dirección web válida.</small>
+    }
+  </div>
+
+  <div class="actions">
+    <button type="submit" class="btn btn-primary" [disabled]="form.pending">{{ submitLabel() }}</button>
+  </div>
+</form>

@@ -1,0 +1,87 @@
+.volver { display: inline-block; margin-bottom: 0.75rem; }
+
+h1 { margin-top: 0; }
+
+.estado { padding: 2rem 0; text-align: center; color: var(--muted); }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.formulario { display: flex; flex-direction: column; gap: 1rem; }
+
+.fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  label { font-weight: 600; }
+
+  input, select, textarea {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    font: inherit;
+    width: 100%;
+  }
+
+  // Ejercicio 1: el rojo lo decide el estado del propio control. Como la fecha pasada se valida en el control
+  // (no en el formulario), el campo se pinta de rojo y nunca de verde.
+  input.ng-touched.ng-invalid, select.ng-touched.ng-invalid, textarea.ng-touched.ng-invalid {
+    border-color: #dc3545;
+    outline-color: #dc3545;
+  }
+}
+
+.ayuda { color: var(--muted); }
+.error { color: #b02a37; font-weight: 600; }
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.previa {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  h2 { margin: 0; font-size: 1.05rem; }
+}
+
+.badges { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.titulo-previa { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.vencimiento-previa { margin: 0; color: var(--muted); }
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: #e7f1ff;
+    color: #0a58ca;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}

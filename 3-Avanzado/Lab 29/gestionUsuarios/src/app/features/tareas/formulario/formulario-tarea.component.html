@@ -1,0 +1,133 @@
+<section>
+  <a class="volver" routerLink="/tareas">← Volver a las tareas</a>
+  <h1>{{ editando() ? 'Editar tarea' : 'Nueva tarea' }}</h1>
+
+  @if (cargando()) {
+    <p class="estado" role="status">Cargando tarea…</p>
+  } @else {
+    <div class="layout">
+      <form class="card formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <div class="campo">
+          <label for="titulo">Título *</label>
+          <input id="titulo" type="text" formControlName="titulo" autocomplete="off" />
+          @if (form.controls.titulo.pending) {
+            <small class="ayuda">Comprobando el título…</small>
+          }
+          @if (error(form.controls.titulo); as mensaje) {
+            <small class="error" role="alert">{{ mensaje }}</small>
+          } @else {
+            <small class="ayuda">Entre {{ tituloMin }} y {{ tituloMax }} caracteres.</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" rows="3" formControlName="descripcion"></textarea>
+          @if (error(form.controls.descripcion); as mensaje) {
+            <small class="error" role="alert">{{ mensaje }}</small>
+          } @else {
+            <small class="ayuda">Opcional. Hasta {{ descripcionMax }} caracteres.</small>
+          }
+        </div>
+
+        <div class="fila">
+          <div class="campo">
+            <label for="estado">Estado</label>
+            <select id="estado" formControlName="estado">
+              @for (e of estados; track e.valor) {
+                <option [value]="e.valor">{{ e.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="campo">
+            <label for="prioridad">Prioridad</label>
+            <select id="prioridad" formControlName="prioridad">
+              @for (p of prioridades; track p.valor) {
+                <option [value]="p.valor">{{ p.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="fila">
+          <div class="campo">
+            <label for="fechaVencimiento">Fecha de vencimiento</label>
+            <input id="fechaVencimiento" type="date" formControlName="fechaVencimiento" />
+            @if (error(form.controls.fechaVencimiento); as mensaje) {
+              <small class="error" role="alert">{{ mensaje }}</small>
+            } @else {
+              <small class="ayuda">Opcional. Si la indicas, no puede ser anterior a hoy. Sin fecha, la tarea va al final de la lista.</small>
+            }
+          </div>
+
+          @if (esCompletada()) {
+            <div class="campo">
+              <label for="fechaCompletada">Fecha de finalización *</label>
+              <input id="fechaCompletada" type="date" formControlName="fechaCompletada" />
+              @if (form.hasError('fechaCompletadaRequerida') && (form.controls.fechaCompletada.touched || form.controls.fechaCompletada.dirty)) {
+                <small class="error" role="alert">Indica cuándo se completó la tarea.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="usuario">Asignada a *</label>
+          <select id="usuario" formControlName="usuarioAsignadoId">
+            <option value="" disabled>Selecciona un usuario…</option>
+            @for (u of usuarios(); track u.id) {
+              <option [ngValue]="u.id">{{ u.firstName }} {{ u.lastName }}</option>
+            }
+          </select>
+          @if (error(form.controls.usuarioAsignadoId); as mensaje) {
+            <small class="error" role="alert">{{ mensaje }}</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="etiquetas">Etiquetas</label>
+          <input id="etiquetas" type="text" formControlName="etiquetas" placeholder="casa, trabajo, urgente" autocomplete="off" />
+          @if (error(form.controls.etiquetas); as mensaje) {
+            <small class="error" role="alert">{{ mensaje }}</small>
+          } @else {
+            <small class="ayuda">Opcional. Separadas por comas.</small>
+          }
+        </div>
+
+        <div class="acciones">
+          <a class="btn btn-outline" routerLink="/tareas">Cancelar</a>
+          <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : editando() ? 'Guardar cambios' : 'Crear tarea' }}
+          </button>
+        </div>
+      </form>
+
+      <aside class="card previa" aria-label="Vista previa">
+        <h2>Vista previa</h2>
+        <div class="badges">
+          <span class="badge" [style.background-color]="vistaPrevia().estado.color">
+            {{ vistaPrevia().estado.icon }} {{ vistaPrevia().estado.label }}
+          </span>
+          <span class="badge" [style.background-color]="vistaPrevia().prioridad.color">
+            {{ vistaPrevia().prioridad.icon }} {{ vistaPrevia().prioridad.label }}
+          </span>
+        </div>
+        <p class="titulo-previa">{{ vistaPrevia().titulo || 'Sin título' }}</p>
+        <p class="vencimiento-previa">
+          @if (vistaPrevia().vencimiento; as fecha) {
+            Vence el {{ fecha | date: 'dd/MM/yyyy' }}
+          } @else {
+            Sin fecha de vencimiento
+          }
+        </p>
+        @if (vistaPrevia().etiquetas.length) {
+          <ul class="etiquetas">
+            @for (etiqueta of vistaPrevia().etiquetas; track etiqueta) {
+              <li>#{{ etiqueta }}</li>
+            }
+          </ul>
+        }
+      </aside>
+    </div>
+  }
+</section>

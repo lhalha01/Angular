@@ -203,7 +203,9 @@ export interface Todo {
   title: string;
   completed: boolean;
   createdAt: string; // fecha ISO 8601 en UTC, la guarda el servidor
-  priority: 'high' | 'medium' | 'low'; // por defecto 'medium'
+  priority: 'urgent' | 'high' | 'medium' | 'low'; // por defecto 'medium'
+  status: 'pending' | 'in-progress' | 'completed' | 'cancelled'; // completed === (status === 'completed')
+  completedDate: string | null; // día ISO; solo si status === 'completed'
   description: string | null; // hasta 500 caracteres
   startDate: string | null;   // día ISO AAAA-MM-DD
   endDate: string | null;     // no anterior a startDate
@@ -258,7 +260,8 @@ Se hace con parámetros en la URL (todos opcionales):
 | --- | --- | --- |
 | `userId` | `/todos?userId=2` | Solo las tareas de ese usuario |
 | `completed` | `/todos?completed=true` | Solo completadas (o `false`: pendientes) |
-| `priority` | `/todos?priority=high` | Solo las de esa prioridad (`high`, `medium` o `low`; otro valor → 422) |
+| `priority` | `/todos?priority=high` | Solo las de esa prioridad (`urgent`, `high`, `medium` o `low`; otro valor → 422) |
+| `status` | `/todos?status=in-progress` | Solo las tareas en ese estado (`pending`, `in-progress`, `completed` o `cancelled`) |
 | `q` | `/todos?q=comprar` | Busca en el título (en `/users`, en nombre, usuario y email; en `/projects`, en nombre y cliente) |
 | `role`, `available`, `projectId` | `/users?role=qa&available=true`, `/users?projectId=8` | Filtros de empleado: por rol, por disponibilidad y el equipo de un proyecto |
 | `status` | `/projects?status=active` | Solo los proyectos en ese estado (`active`, `paused` o `completed`) |

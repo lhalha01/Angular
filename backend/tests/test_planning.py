@@ -205,7 +205,7 @@ class TestMigracion:
         make_v3_db(db_path)
         init_db(db_path)
         conn = sqlite3.connect(db_path)
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 5
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         conn.close()
         client = TestClient(create_app(db_path))
         client.patch("/todos/1", json={"tags": ["a"], "description": "hola"})

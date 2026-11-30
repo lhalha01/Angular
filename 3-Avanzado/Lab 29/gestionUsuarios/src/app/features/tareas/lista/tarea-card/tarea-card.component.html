@@ -1,0 +1,53 @@
+<article class="card tarea" [class.vencida]="vencida()" [class.cerrada]="!activa()">
+  <header>
+    <h3>
+      <a [routerLink]="['/tareas', 'detalle', tarea().id]">{{ tarea().titulo }}</a>
+    </h3>
+    <div class="badges">
+      <span class="badge" [class]="'badge ' + estado().cssClass" [style.background-color]="estado().color">
+        {{ estado().icon }} {{ estado().label }}
+      </span>
+      <span class="badge" [class]="'badge ' + prioridad().cssClass" [style.background-color]="prioridad().color">
+        {{ prioridad().icon }} {{ prioridad().label }}
+      </span>
+    </div>
+  </header>
+
+  @if (tarea().descripcion) {
+    <p class="descripcion">{{ tarea().descripcion }}</p>
+  }
+
+  @if (tarea().etiquetas?.length) {
+    <ul class="etiquetas" aria-label="Etiquetas">
+      @for (etiqueta of tarea().etiquetas; track etiqueta) {
+        <li>#{{ etiqueta }}</li>
+      }
+    </ul>
+  }
+
+  <dl class="datos">
+    <dt>Asignada a</dt>
+    <dd>{{ nombreUsuario() || 'Usuario ' + tarea().usuarioAsignadoId }}</dd>
+    <dt>Creada</dt>
+    <dd>{{ tarea().fechaCreacion | date: 'dd/MM/yyyy' }}</dd>
+    <dt>Vencimiento</dt>
+    <dd class="vencimiento" [class.texto-vencida]="vencida()" [class.texto-por-vencer]="porVencer()">
+      @if (tarea().fechaVencimiento) {
+        {{ tarea().fechaVencimiento | date: 'dd/MM/yyyy' }}
+        @if (vencida()) {
+          · Vencida
+        } @else if (porVencer()) {
+          · {{ diasRestantes() === 0 ? 'Vence hoy' : 'Quedan ' + diasRestantes() + ' d' }}
+        }
+      } @else {
+        <span class="sin-fecha">Sin fecha</span>
+      }
+    </dd>
+  </dl>
+
+  <footer class="acciones">
+    <button type="button" class="btn btn-outline" (click)="ver.emit(tarea().id)">Ver</button>
+    <button type="button" class="btn btn-primary" (click)="editar.emit(tarea().id)">Editar</button>
+    <button type="button" class="btn btn-danger" (click)="eliminar.emit(tarea().id)">Eliminar</button>
+  </footer>
+</article>

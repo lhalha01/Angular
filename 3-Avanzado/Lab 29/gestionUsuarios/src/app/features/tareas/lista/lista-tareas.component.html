@@ -1,0 +1,74 @@
+<section>
+  <div class="toolbar">
+    <h1>Tareas</h1>
+    <a class="btn btn-primary" routerLink="/tareas/nuevo">+ Nueva tarea</a>
+  </div>
+
+  <form [formGroup]="filtroForm" class="filtros" (ngSubmit)="$event.preventDefault()" aria-label="Filtros de tareas">
+    <input
+      type="search"
+      class="busqueda"
+      formControlName="busqueda"
+      placeholder="Buscar por título, descripción o etiqueta…"
+      aria-label="Buscar tareas"
+    />
+    <select formControlName="estado" aria-label="Filtrar por estado">
+      <option value="">Todos los estados</option>
+      @for (e of estados; track e.valor) {
+        <option [value]="e.valor">{{ e.label }}</option>
+      }
+    </select>
+    <select formControlName="prioridad" aria-label="Filtrar por prioridad">
+      <option value="">Todas las prioridades</option>
+      @for (p of prioridades; track p.valor) {
+        <option [value]="p.valor">{{ p.label }}</option>
+      }
+    </select>
+    <select formControlName="usuarioId" aria-label="Filtrar por usuario asignado">
+      <option value="">Todos los usuarios</option>
+      @for (u of usuarios(); track u.id) {
+        <option [ngValue]="u.id">{{ u.firstName }} {{ u.lastName }}</option>
+      }
+    </select>
+    @if (hayFiltros()) {
+      <button type="button" class="btn btn-outline" (click)="limpiarFiltros()">Limpiar filtros</button>
+    }
+  </form>
+
+  @if (loading()) {
+    <p class="estado" role="status">Cargando tareas…</p>
+  } @else if (error()) {
+    <div class="alerta" role="alert">
+      <p>No se pudieron cargar las tareas: {{ error() }}</p>
+      <button type="button" class="btn btn-outline" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (filtradas().length === 0) {
+    <p class="estado" role="status">
+      @if (hayFiltros()) {
+        Ninguna tarea coincide con los filtros.
+      } @else {
+        Todavía no hay tareas.
+      }
+    </p>
+  } @else {
+    <p class="contador" role="status">
+      {{ filtradas().length }} {{ filtradas().length === 1 ? 'tarea' : 'tareas' }}
+    </p>
+    <ul class="tareas">
+      @for (tarea of tareasPagina(); track tarea.id) {
+        <li>
+          <app-tarea-card
+            [tarea]="tarea"
+            [nombreUsuario]="nombreDe(tarea)"
+            (ver)="ver($event)"
+            (editar)="editar($event)"
+            (eliminar)="eliminar($event)"
+          />
+        </li>
+      }
+    </ul>
+    @if (totalPaginas() > 1) {
+      <app-paginacion [pagina]="pagina()" [totalPaginas]="totalPaginas()" (cambiar)="irA($event)" />
+    }
+  }
+</section>

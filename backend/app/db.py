@@ -21,6 +21,9 @@ logger = logging.getLogger("uvicorn.error")
 # Roles de un empleado (el dominio de TalentHub). Son datos del recurso /users desde el esquema 5.
 ROLES = ("desarrollador", "diseñador", "qa", "devops", "manager")
 PROJECT_STATUSES = ("active", "paused", "completed")
+# Estado de una tarea (esquema 6). `completed` se mantiene como reflejo de `status == 'completed'`.
+TODO_STATUSES = ("pending", "in-progress", "completed", "cancelled")
+TODO_PRIORITIES = ("low", "medium", "high", "urgent")
 
 _USERS_BASE_COLUMNS = """
     -- AUTOINCREMENT evita reutilizar el id de un usuario borrado.
@@ -68,7 +71,7 @@ CREATE TABLE projects (
 );
 """
 
-TODOS_COLUMNS = """
+TODOS_COLUMNS = f"""
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     -- Clave foránea: una tarea siempre pertenece a un usuario que existe. Al borrar un usuario se
     -- borran también sus tareas (ON DELETE CASCADE).
@@ -76,11 +79,16 @@ TODOS_COLUMNS = """
     title      TEXT NOT NULL,
     completed  INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,  -- ISO 8601 en UTC, p. ej. 2026-11-11T09:30:00.000Z
-    priority   TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ('high', 'medium', 'low')),
+    priority   TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ({', '.join(repr(p) for p in TODO_PRIORITIES)})),
     description TEXT,                      -- opcional
     start_date TEXT,                       -- opcional: día ISO (AAAA-MM-DD)
     end_date   TEXT,                       -- opcional: día ISO (AAAA-MM-DD), no anterior al de inicio
-    tags       TEXT NOT NULL DEFAULT '[]'  -- lista JSON de etiquetas
+    tags       TEXT NOT NULL DEFAULT '[]', -- lista JSON de etiquetas
+    status     TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ({', '.join(repr(s) for s in TODO_STATUSES)})),
+    completed_date TEXT,                   -- día ISO en que se completó; solo con status 'completed'
+    -- `completed` y `status` nunca se contradicen: lo garantiza la propia base de datos.
+    CHECK (completed = (status = 'completed')),
+    CHECK (completed_date IS NULL OR status = 'completed')
 """
 
 TODOS_SCHEMA = f"""
@@ -93,7 +101,9 @@ CREATE INDEX idx_todos_user_id ON todos (user_id);
 #   3: `todos.priority` ('high' | 'medium' | 'low', por defecto 'medium').
 #   4: `todos.description`, `todos.start_date`, `todos.end_date` y `todos.tags` (todas opcionales).
 #   5: tabla `projects` y los datos de empleado en `users` (`role`, `skills`, `available`, `project_id`, `hired_at`).
-SCHEMA_VERSION = 5
+#   6: `todos.status` ('pending' | 'in-progress' | 'completed' | 'cancelled'), `todos.completed_date` y la prioridad
+#      'urgent'. `completed` se conserva y siempre vale `status == 'completed'`.
+SCHEMA_VERSION = 6
 
 # Prioridad de las tareas iniciales: se reparte según el id (1 → media, 2 → baja, 0 → alta) para que el
 # filtro por prioridad tenga algo que filtrar en los datos de ejemplo.
@@ -165,8 +175,8 @@ def _seed_todos(conn: sqlite3.Connection) -> None:
     todos = [t for t in todos if t["userId"] in user_ids]
     now = datetime.now(timezone.utc)
     conn.executemany(
-        "INSERT INTO todos (id, user_id, title, completed, created_at, priority) "
-        "VALUES (:id, :user_id, :title, :completed, :created_at, :priority)",
+        "INSERT INTO todos (id, user_id, title, completed, created_at, priority, status, completed_date) "
+        "VALUES (:id, :user_id, :title, :completed, :created_at, :priority, :status, :completed_date)",
         [
             {
                 "priority": t.get("priority") or SEED_PRIORITIES[t["id"] % 3],
@@ -177,6 +187,10 @@ def _seed_todos(conn: sqlite3.Connection) -> None:
                 # JSONPlaceholder no trae fecha: cada tarea recibe una distinta (un minuto
                 # más antigua por cada id), para que "las más recientes" tenga sentido.
                 "created_at": now_iso(now - timedelta(minutes=t["id"])),
+                # Las completadas lo están (con el día de su creación); de las demás, una de cada tres
+                # está en progreso para que el filtro por estado tenga algo que distinguir.
+                "status": "completed" if t["completed"] else ("in-progress" if t["id"] % 3 == 0 else "pending"),
+                "completed_date": now_iso(now - timedelta(minutes=t["id"]))[:10] if t["completed"] else None,
             }
             for t in todos
         ],
@@ -211,8 +225,11 @@ def _migrate_todos_add_foreign_key(conn: sqlite3.Connection) -> int:
             f"""
             BEGIN;
             CREATE TABLE todos_new ({TODOS_COLUMNS});
-            INSERT INTO todos_new (id, user_id, title, completed, created_at)
-                SELECT id, user_id, title, completed, created_at FROM todos
+            INSERT INTO todos_new (id, user_id, title, completed, created_at, status, completed_date)
+                SELECT id, user_id, title, completed, created_at,
+                       CASE WHEN completed THEN 'completed' ELSE 'pending' END,
+                       CASE WHEN completed THEN substr(created_at, 1, 10) END
+                FROM todos
                 WHERE user_id IN (SELECT id FROM users);
             DROP TABLE todos;
             ALTER TABLE todos_new RENAME TO todos;
@@ -267,6 +284,48 @@ def _migrate_todos_add_planning(conn: sqlite3.Connection) -> list[str]:
             conn.execute(f"ALTER TABLE todos ADD COLUMN {definition}")
             added.append(name)
     return added
+
+
+def _migrate_todos_add_status(conn: sqlite3.Connection) -> bool:
+    """Esquema 5 → 6: añade `todos.status` y `todos.completed_date` y admite la prioridad 'urgent'.
+
+    Ampliar el CHECK de `priority` obliga a reconstruir la tabla (SQLite no permite modificarlo). Cada tarea
+    conserva todos sus datos; su estado se deduce de `completed` ('completed' o 'pending') y las completadas
+    reciben como fecha de finalización el día en que se crearon. Conserva ids y el contador de ids.
+    Si la tabla ya trae `status` no hace nada. Devuelve si reconstruyó la tabla.
+    """
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(todos)")}
+    if "status" in columns:
+        return False
+    conn.commit()  # PRAGMA foreign_keys solo se puede cambiar fuera de una transacción
+    conn.execute("PRAGMA foreign_keys = OFF")
+    try:
+        row = conn.execute("SELECT seq FROM sqlite_sequence WHERE name = 'todos'").fetchone()
+        last_id = row["seq"] if row else 0
+        conn.executescript(
+            f"""
+            BEGIN;
+            CREATE TABLE todos_new ({TODOS_COLUMNS});
+            INSERT INTO todos_new (id, user_id, title, completed, created_at, priority, description,
+                                   start_date, end_date, tags, status, completed_date)
+                SELECT id, user_id, title, completed, created_at, priority, description,
+                       start_date, end_date, tags,
+                       CASE WHEN completed THEN 'completed' ELSE 'pending' END,
+                       CASE WHEN completed THEN substr(created_at, 1, 10) END
+                FROM todos;
+            DROP TABLE todos;
+            ALTER TABLE todos_new RENAME TO todos;
+            CREATE INDEX idx_todos_user_id ON todos (user_id);
+            DELETE FROM sqlite_sequence WHERE name = 'todos';
+            INSERT INTO sqlite_sequence (name, seq) VALUES ('todos', {int(last_id)});
+            COMMIT;
+            """
+        )
+        if conn.execute("PRAGMA foreign_key_check").fetchall():
+            raise RuntimeError("La migración dejó filas que incumplen una clave foránea")
+        return True
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")
 
 
 def _migrate_users_add_employee_fields(conn: sqlite3.Connection) -> list[str]:
@@ -330,6 +389,7 @@ def init_db(db_path: Path) -> None:
                 removed = _migrate_todos_add_foreign_key(conn) if version < 2 else 0
                 _migrate_todos_add_priority(conn)
                 _migrate_todos_add_planning(conn)
+                _migrate_todos_add_status(conn)
                 if removed:
                     logger.warning(
                         "Migración de la base de datos: se eliminaron %d tareas huérfanas "

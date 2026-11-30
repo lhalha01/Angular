@@ -1,0 +1,59 @@
+<section>
+  <div class="toolbar">
+    <h1>Usuarios</h1>
+    <a class="btn btn-primary" routerLink="/add-user">+ Añadir usuario</a>
+  </div>
+
+  <input
+    type="search"
+    class="search"
+    placeholder="Buscar por nombre o email…"
+    aria-label="Buscar usuarios"
+    [ngModel]="term()"
+    (ngModelChange)="onSearch($event)"
+  />
+
+  @if (loading()) {
+    <p class="status">Cargando usuarios…</p>
+  } @else if (error()) {
+    <div class="alert">
+      <p>No se pudieron cargar los usuarios.</p>
+      <button type="button" class="btn btn-outline" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (filtered().length === 0) {
+    <p class="status">No hay usuarios que mostrar.</p>
+  } @else {
+    <ul class="user-list">
+      @for (user of pageItems(); track user.id) {
+        <li>
+          <app-user-card [user]="user" (viewDetails)="onViewDetails($event)" (remove)="onDelete($event)" />
+        </li>
+      }
+    </ul>
+
+    <nav class="pagination" aria-label="Paginación">
+      <button type="button" class="btn btn-outline" [disabled]="page() === 1" (click)="goTo(page() - 1)">
+        Anterior
+      </button>
+      @for (p of pages(); track p) {
+        <button
+          type="button"
+          class="page-btn"
+          [class.active]="p === page()"
+          [attr.aria-current]="p === page() ? 'page' : null"
+          (click)="goTo(p)"
+        >
+          {{ p }}
+        </button>
+      }
+      <button
+        type="button"
+        class="btn btn-outline"
+        [disabled]="page() === totalPages()"
+        (click)="goTo(page() + 1)"
+      >
+        Siguiente
+      </button>
+    </nav>
+  }
+</section>

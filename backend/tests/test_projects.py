@@ -175,7 +175,7 @@ class TestCompatibilidad:
     def test_las_tareas_no_cambian(self, client: TestClient):
         """/projects es un recurso nuevo: /todos sigue igual (lo usan el Lab 10 y los labs de tareas)."""
         todo = client.get("/todos/1").json()
-        assert set(todo) == {"id", "userId", "title", "completed", "createdAt", "priority", "description", "startDate", "endDate", "tags"}
+        assert set(todo) == {"id", "userId", "title", "completed", "createdAt", "priority", "description", "startDate", "endDate", "tags", "status", "completedDate"}
         assert client.get("/todos").headers["X-Total-Count"] == "200"
 
     def test_un_usuario_conserva_sus_campos_de_siempre(self, client: TestClient):

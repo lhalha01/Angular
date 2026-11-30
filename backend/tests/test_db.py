@@ -116,6 +116,8 @@ def test_la_migracion_elimina_las_huerfanas_y_conserva_el_resto_intacto(db_path:
         "startDate": None,
         "endDate": None,
         "tags": [],
+        "status": "completed",  # deducido de `completed`
+        "completedDate": "2026-01-01",  # el día de su creación
     }
     assert client.get("/users").headers["X-Total-Count"] == "2"  # los usuarios, intactos
 

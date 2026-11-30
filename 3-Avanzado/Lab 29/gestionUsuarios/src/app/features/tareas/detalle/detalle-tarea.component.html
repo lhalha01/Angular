@@ -1,0 +1,78 @@
+<a class="volver" routerLink="/tareas">← Volver a las tareas</a>
+
+@if (cargando()) {
+  <p class="estado" role="status">Cargando tarea…</p>
+} @else if (tarea(); as t) {
+  <article class="card detalle" [class.vencida]="estaVencida()">
+    <header>
+      <h1>{{ t.titulo }}</h1>
+      <div class="badges">
+        <span class="badge" [style.background-color]="estado()!.color">{{ estado()!.icon }} {{ estado()!.label }}</span>
+        <span class="badge" [style.background-color]="prioridad()!.color">{{ prioridad()!.icon }} {{ prioridad()!.label }}</span>
+      </div>
+    </header>
+
+    @if (estaVencida()) {
+      <p class="aviso aviso-vencida" role="alert">Esta tarea está vencida desde hace {{ -diasRestantes()! }} {{ diasRestantes() === -1 ? 'día' : 'días' }}.</p>
+    }
+    @if (esUrgente()) {
+      <p class="aviso aviso-urgente">Tarea urgente: requiere atención inmediata.</p>
+    }
+
+    @if (t.descripcion) {
+      <p class="descripcion">{{ t.descripcion }}</p>
+    }
+
+    <dl>
+      <dt>ID</dt><dd>{{ t.id }}</dd>
+      <dt>Creada</dt><dd>{{ t.fechaCreacion | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      <dt>Vencimiento</dt>
+      <dd>
+        @if (t.fechaVencimiento) {
+          {{ t.fechaVencimiento | date: 'dd/MM/yyyy' }}
+        } @else {
+          <span class="sin-fecha">Sin fecha</span>
+        }
+      </dd>
+      @if (t.fechaCompletada) {
+        <dt>Completada</dt><dd>{{ t.fechaCompletada | date: 'dd/MM/yyyy' }}</dd>
+      }
+      <dt>Etiquetas</dt>
+      <dd>
+        @if (t.etiquetas?.length) {
+          <ul class="etiquetas">
+            @for (etiqueta of t.etiquetas; track etiqueta) {
+              <li>#{{ etiqueta }}</li>
+            }
+          </ul>
+        } @else {
+          <span class="sin-fecha">Sin etiquetas</span>
+        }
+      </dd>
+    </dl>
+
+    <div class="usuario">
+      <h2>Asignada a</h2>
+      @if (usuario(); as u) {
+        <div class="usuario-card">
+          <img [src]="u.avatar" [alt]="'Avatar de ' + u.firstName + ' ' + u.lastName" width="56" height="56" />
+          <div class="usuario-datos">
+            <strong>{{ u.firstName }} {{ u.lastName }}</strong>
+            <span>{{ u.email }}</span>
+          </div>
+          <a class="btn btn-outline" [routerLink]="['/users', u.id]">Ver perfil</a>
+        </div>
+      } @else {
+        <p class="sin-fecha">El usuario {{ t.usuarioAsignadoId }} ya no existe.</p>
+      }
+    </div>
+
+    <div class="acciones">
+      <a class="btn btn-outline" routerLink="/tareas">Volver</a>
+      <a class="btn btn-primary" [routerLink]="['/tareas', 'formulario', t.id]">Editar</a>
+      <button type="button" class="btn btn-danger" (click)="eliminar(t)">Eliminar</button>
+    </div>
+  </article>
+} @else {
+  <p class="estado" role="status">La tarea solicitada no existe.</p>
+}

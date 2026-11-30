@@ -1,0 +1,49 @@
+<section class="tareas-usuario card" aria-labelledby="tareas-usuario-titulo">
+  <header>
+    <h2 id="tareas-usuario-titulo">Tareas asignadas</h2>
+    <a class="btn btn-outline" [routerLink]="['/tareas/nuevo']">+ Nueva tarea</a>
+  </header>
+
+  @if (cargando()) {
+    <p class="estado" role="status">Cargando tareas…</p>
+  } @else if (error()) {
+    <div class="alerta" role="alert">
+      <p>No se pudieron cargar las tareas: {{ error() }}</p>
+      <button type="button" class="btn btn-outline" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (tareasUsuario().length === 0) {
+    <p class="estado">Este usuario no tiene tareas asignadas.</p>
+  } @else {
+    <ul class="resumen" aria-label="Resumen de tareas">
+      <li><strong>{{ estadisticas().total }}</strong> en total</li>
+      <li><strong>{{ tareasPendientes().length }}</strong> pendientes</li>
+      <li><strong>{{ estadisticas().enProgreso }}</strong> en progreso</li>
+      <li><strong>{{ tareasCompletadas().length }}</strong> completadas</li>
+      @if (estadisticas().canceladas) {
+        <li><strong>{{ estadisticas().canceladas }}</strong> canceladas</li>
+      }
+      @if (estadisticas().vencidas) {
+        <li class="vencidas"><strong>{{ estadisticas().vencidas }}</strong> vencidas</li>
+      }
+    </ul>
+    <div class="progreso" role="progressbar" [attr.aria-valuenow]="estadisticas().tasaCompletud" aria-valuemin="0" aria-valuemax="100" aria-label="Tareas completadas">
+      <div class="progreso-barra" [style.width.%]="estadisticas().tasaCompletud"></div>
+    </div>
+    <p class="tasa">{{ estadisticas().tasaCompletud }}% completado</p>
+
+    <ul class="lista">
+      @for (tarea of visibles(); track tarea.id) {
+        <li>
+          <a [routerLink]="['/tareas', 'detalle', tarea.id]" class="titulo">{{ tarea.titulo }}</a>
+          <span class="badge" [style.background-color]="estados[tarea.estado].color">{{ estados[tarea.estado].label }}</span>
+          <span class="prioridad" [title]="prioridades[tarea.prioridad].label">{{ prioridades[tarea.prioridad].icon }}</span>
+        </li>
+      }
+    </ul>
+    @if (ocultas() > 0) {
+      <a class="ver-todas" [routerLink]="['/tareas']" [queryParams]="{ usuario: usuarioId() }">
+        Ver las {{ tareasUsuario().length }} tareas
+      </a>
+    }
+  }
+</section>

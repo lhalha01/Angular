@@ -12,7 +12,7 @@ carpeta `Lab NN`, con su enunciado (`Lab NN.md`) y, cuando corresponde, el proye
 .
 ├── 1-Basico/          Lab 01 a Lab 09, más las prácticas finales Lab 10 y Lab 10.1
 ├── 2-Intermedio/      Lab 11 a Lab 19, más las prácticas finales Lab 20 y Lab 20.1
-├── 3-Avanzado/        Lab 21 a Lab 28, más la práctica final Lab 29
+├── 3-Avanzado/        Lab 21 a Lab 27 y Lab 30 (sustituye al 25), más la práctica final Lab 29
 └── backend/           APIs locales (FastAPI + SQLite) que sustituyen a las públicas y guardan los cambios
 ```
 
@@ -20,7 +20,7 @@ carpeta `Lab NN`, con su enunciado (`Lab NN.md`) y, cuando corresponde, el proye
 | --- | --- | --- | --- | --- |
 | Básico | `1-Basico` | Lab 01 a Lab 09 | Lab 10 y Lab 10.1 | Completado |
 | Intermedio | `2-Intermedio` | Lab 11 a Lab 19, Lab 20 y Lab 20.1 | — | Completo: Lab 11.1, 11.2, 12.1, 12.2, 13.1, 13.2, 14.1, 14.2, 15.1, 15.2, 16.1, 16.2, 17.1, 17.2, 18.1, 18.2, 19.1, 19.2, Lab 20 y Lab 20.1 hechos |
-| Avanzado | `3-Avanzado` | Lab 21 a Lab 28 | Lab 29 | Pendiente (enunciados por añadir) |
+| Avanzado | `3-Avanzado` | Lab 21 a Lab 27 y Lab 30 | Lab 29 | En curso: Lab 21, 22, 23, 24, 26, 27, 30 y la práctica final Lab 29 hechos; el Lab 30 sustituye al Lab 25 (enunciado retirado) y el Lab 28 (duplicado del 27) se retiró |
 
 ## Proyectos del nivel Básico
 
@@ -70,6 +70,21 @@ dividen en dos carpetas, cada una con su propio enunciado extraído de él:
 | Lab 20 | `2-Intermedio/Lab 20/talenthub` | Práctica final: TalentHub completo (directorio, perfil, alta, proyectos con equipo, dashboard), autónoma, con `README.md` y `DECISION_LOG.md` | Hecho; proyecto independiente con su propio `node_modules` |
 | Lab 20.1 | `2-Intermedio/Lab 20.1/talenthub` | Práctica final de refactor: auditoría de una base con 8 deficiencias (`base/`), refactor guiado por métricas (82 hallazgos → 0, lint 42 → 0, cobertura 91 % → 100 %), `AUDIT.md` y `DECISION_LOG.md` | Hecho; proyecto independiente con su propio `node_modules` |
 
+## Proyectos del nivel Avanzado
+
+Los laboratorios 21 a 28 parten de una copia del Gestor de Usuarios del Lab 10.1 (que no se modifica) y cada uno
+trabaja sobre la copia del anterior.
+
+| Laboratorio | Proyecto | Contenido | Estado |
+| --- | --- | --- | --- |
+| Lab 21 | `3-Avanzado/Lab 21/gestionUsuarios` | Programación reactiva: siete ejemplos de RxJS (`debounceTime`, `switchMap`, `scan`, `combineLatest`, `retry`, `forkJoin`...) en `/observables` | Hecho (véase su README) |
+| Lab 22 | `3-Avanzado/Lab 22/gestionUsuarios` | Componentes anidados: la fila de la lista pasa a `UserCard` (`input` del usuario, `output` `viewDetails` y `remove`) | Hecho (véase su README) |
+| Lab 23 | `3-Avanzado/Lab 23/gestionUsuarios` | Signals: la base ya era Signal (se audita); `Home` con `computed` (total de usuarios) y `effect` en la lista (título de la pestaña) | Hecho (véase su README) |
+| Lab 24 | `3-Avanzado/Lab 24/gestionUsuarios` | Reactive Forms: formulario de alta/edición con `FormGroup`, validadores propios (teléfono, web, email único asíncrono); búsqueda de la lista con `valueChanges` + `debounceTime` y desplegable de campo; «Asignar rol» en el detalle (usa el `role` que ya tiene el backend) | Hecho (véase su README) |
+| Lab 26 | `3-Avanzado/Lab 26/gestionUsuarios` | Lazy loading: features en `features/users` y `features/observables` con `loadChildren`, portada eager, `/add-user` redirige a `/users/add`, `PreloadAllModules` (base = copia del Lab 24; la base ya era lazy, no reduce el paquete inicial) | Hecho (véase su README) |
+| Lab 30 | `3-Avanzado/Lab 30/gestionUsuarios` | Refactor de interfaces con `extends` múltiple: `Entidad`, `InformacionPersonal`, `DatosContacto`, `Ubicacion`, `DatosLaborales`; `UserFormData` y `UserInterface` se componen a partir de ellas (base = copia del Lab 26; sin cambios de comportamiento) | Hecho (véase su README) |
+| Lab 29 | `3-Avanzado/Lab 29/gestionUsuarios` | **Práctica final:** CRUD de tareas (`features/tareas`, lazy) integrado con usuarios: lista con filtros y paginación, formulario reactivo con validaciones, detalle, estadísticas en el detalle de usuario; requirió ampliar el backend a v6 (`status`, `completedDate`, prioridad `urgent`) (base = copia del Lab 30; autónomo) | Hecho (véase su README, `ARCHITECTURE.md` y `TASKS_FEATURE.md`) |
+
 ## Estructura de dependencias
 
 Hay dos tipos de proyecto, según cómo gestionan `node_modules`:
@@ -89,7 +104,7 @@ Estado actual por nivel:
 | --- | --- |
 | Básico (`1-Basico`) | Workspace propio: `1-Basico/package.json` con `workspaces: ["Lab 0*/*"]`, su lockfile y su `node_modules`, compartidos por Lab 01 a Lab 09. Lab 10 y Lab 10.1 quedan fuera del patrón y son autónomos. |
 | Intermedio (`2-Intermedio`) | Workspace propio: `2-Intermedio/package.json` con `workspaces: ["Lab 1[1-9]/Lab 1[1-9].*/*", "Lab 1[1-9]/*"]`, su lockfile y su `node_modules`, compartidos por los Labs 11 a 19 (el primer patrón cubre los laboratorios partidos en `.1` y `.2`, que tienen un nivel más de carpetas). Lab 20 y Lab 20.1 (ya hechos) quedan fuera del patrón y son autónomos. |
-| Avanzado (`3-Avanzado`) | **Sin workspace todavía**: solo contiene las carpetas de los labs con sus enunciados. |
+| Avanzado (`3-Avanzado`) | Workspace propio: `3-Avanzado/package.json` con `workspaces: ["Lab 2[1-8]/*", "Lab 30/*"]`, su lockfile y su `node_modules`, compartidos por los Labs 21 a 28 y 30. El Lab 29 (práctica final) queda fuera del patrón y es autónomo (su propio `node_modules` y lockfile). |
 
 No hay `package.json` en la raíz del repositorio.
 
@@ -159,7 +174,7 @@ npx -p @angular/cli@20 ng new miApp --routing --style=scss --ssr=false --zoneles
 cd .. && npm install
 ```
 
-Si el nivel aún no tiene workspace (Avanzado), hay que decidir antes si lo tendrá: en ese caso se
+Si el nivel aún no tiene workspace, hay que decidir antes si lo tendrá: en ese caso se
 crea un `package.json` en la carpeta del nivel con el campo `workspaces` (se puede partir del de
 `1-Basico/package.json`) y el patrón de sus labs normales, de forma que las prácticas finales queden fuera.
 

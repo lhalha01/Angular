@@ -123,13 +123,18 @@ Los 20 proyectos de ejemplo salen de `app/seed/projects.json`; los usuarios 1, 3
 
 Tareas con el formato de JSONPlaceholder (`id`, `userId`, `title`, `completed`) más dos campos que JSONPlaceholder
 no tiene: `createdAt`, la fecha de creación en ISO 8601 UTC (como `Date.toISOString()`), `priority`
-(`"high"`, `"medium"` o `"low"`; por defecto `"medium"`) y cuatro campos de planificación, todos opcionales:
+(`"urgent"`, `"high"`, `"medium"` o `"low"`; por defecto `"medium"`) y cuatro campos de planificación, todos opcionales:
 `description` (hasta 500 caracteres), `startDate` y `endDate` (días ISO, `AAAA-MM-DD`; el fin no puede ser anterior al
-inicio) y `tags` (lista de hasta 20 etiquetas de 1 a 20 caracteres).
+inicio) y `tags` (lista de hasta 20 etiquetas de 1 a 20 caracteres). Además, `status` (`"pending"`, `"in-progress"`,
+`"completed"` o `"cancelled"`; por defecto `"pending"`) y `completedDate` (día ISO; solo existe si la tarea está completada:
+si no se envía, es hoy). `completed` se conserva y **siempre vale `status == "completed"`** (la base de datos lo impone): un
+cliente que solo envía `completed` sigue funcionando (`true` → `completed`, `false` → `pending`, o el estado no completado
+que ya tuviera); si se envían `status` y `completed` y se contradicen, en POST es un **422** y en PUT/PATCH gana el que
+difiere de lo guardado (si difieren los dos, **422**).
 
 | Método y ruta | Qué hace | Respuesta |
 | --- | --- | --- |
-| `GET /todos` | Lista tareas, ordenadas por id. Filtros opcionales: `userId`, `completed`, `priority` y `q` (busca en el título). Con `_page` y `_limit` (máx. 200) pagina; sin `_limit` devuelve todas. `X-Total-Count` es el total ya filtrado y antes de paginar | 200 |
+| `GET /todos` | Lista tareas, ordenadas por id. Filtros opcionales: `userId`, `completed`, `priority`, `status` y `q` (busca en el título). Con `_page` y `_limit` (máx. 200) pagina; sin `_limit` devuelve todas. `X-Total-Count` es el total ya filtrado y antes de paginar | 200 |
 | `GET /todos/{id}` | Una tarea | 200, o 404 |
 | `POST /todos` | Crea una tarea. **Id y fecha los asigna el servidor**; si se envían `id` y/o `createdAt`, se respetan (el `id` solo si está libre, si no **409**). Así se **restaura** una tarea borrada tal como era | 201 |
 | `PUT /todos/{id}` | Sustituye la tarea. La fecha de creación y el id no cambian aunque vengan en el cuerpo. **Los campos opcionales que el cuerpo no traiga (`priority`, `description`, `startDate`, `endDate`, `tags`) se conservan** (así un cliente anterior a esos campos no los reinicia al guardar); para borrarlos hay que enviarlos vacíos (`null` o `[]`) | 200, o 404 |
@@ -179,6 +184,10 @@ git update-index --no-skip-worktree backend/data/app.db    # deshacer lo anterio
 La versión del esquema se guarda en la propia base de datos (`PRAGMA user_version`). Al arrancar, una base
 de datos anterior se migra sola:
 
+- **Versión 6 (estado de las tareas):** se añaden `todos.status` y `todos.completed_date` y la prioridad `urgent`. Ampliar el
+  `CHECK` de `priority` obliga a reconstruir `todos` (conserva ids, fechas y el contador de ids). El estado se deduce de
+  `completed` (`completed` o `pending`) y las completadas reciben como fecha de finalización el día en que se crearon. Una base
+  nueva y `--reset` marcan en progreso una de cada tres tareas sin completar.
 - **Versión 5 (TalentHub):** se crea la tabla `projects` (con sus 20 proyectos de ejemplo) y se añaden a `users` las columnas
   `role`, `skills`, `available`, `project_id` (clave foránea hacia `projects`, `ON DELETE SET NULL`) y `hired_at`. Los diez usuarios
   iniciales que sigan en la base de datos reciben sus datos de empleado de ejemplo; cualquier otro usuario queda como
@@ -213,7 +222,7 @@ Pensado para uso local y didáctico:
 .venv/bin/python -m pytest
 ```
 
-232 tests: listado, filtros, prioridad y planificación (y sus migraciones), empleados y proyectos (`test_employees.py`, `test_projects.py`, `test_migration_v5.py`), paginación, búsqueda, alta, PUT, PATCH, borrado, validaciones, restauración de
+279 tests: listado, filtros, prioridad, estado y planificación (y sus migraciones: `test_status.py`, `test_migration_v6.py`), empleados y proyectos (`test_employees.py`, `test_projects.py`, `test_migration_v5.py`), paginación, búsqueda, alta, PUT, PATCH, borrado, validaciones, restauración de
 registros borrados, la relación entre tareas y usuarios (incluido el borrado en cascada, también impuesto
 por la base de datos), CORS, persistencia (los cambios sobreviven a reiniciar el servidor) y las migraciones
 de una base de datos existente (huérfanas, ids, fechas y reintentos).

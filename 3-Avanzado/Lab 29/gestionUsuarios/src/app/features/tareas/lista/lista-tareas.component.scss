@@ -1,0 +1,53 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+
+  h1 { margin: 0; }
+}
+
+.filtros {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+
+  input, select {
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 1rem;
+    max-width: 100%;
+  }
+}
+
+.busqueda { flex: 1 1 16rem; }
+
+.contador { margin: 0 0 0.75rem; color: var(--muted); }
+
+.tareas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.75rem;
+}
+
+.estado {
+  padding: 2rem 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.alerta {
+  padding: 1rem;
+  border-radius: 8px;
+  background: #f8d7da;
+  color: #842029;
+  text-align: center;
+}

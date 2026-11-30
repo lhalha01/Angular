@@ -128,7 +128,11 @@ IsoDate = Annotated[
 
 
 # Prioridad de la tarea. En PUT, si el cuerpo no la incluye se conserva la actual (clientes anteriores).
-Priority = Literal["high", "medium", "low"]
+Priority = Literal["urgent", "high", "medium", "low"]
+
+# Estado de la tarea (pending | in-progress | completed | cancelled). `completed` es un reflejo de `status == 'completed'`:
+# si el cuerpo trae solo uno de los dos, el otro se deduce; si trae ambos y se contradicen, ver `routers/todos.py`.
+Status = Literal["pending", "in-progress", "completed", "cancelled"]
 
 # Planificación opcional de la tarea: descripción, fechas (día ISO, AAAA-MM-DD) y etiquetas. Igual que la
 # prioridad, en PUT lo que el cuerpo no incluya se conserva; para borrarlo hay que enviarlo vacío (`null`, `[]`).
@@ -154,8 +158,10 @@ class TodoIn(BaseModel):
     startDate: IsoDay | None = None
     endDate: IsoDay | None = None
     tags: Tags = []
+    status: Status | None = None
+    completedDate: IsoDay | None = None
 
-    @field_validator("startDate", "endDate")
+    @field_validator("startDate", "endDate", "completedDate")
     @classmethod
     def _real_day(cls, value: str | None) -> str | None:
         return check_day(value)
@@ -181,8 +187,10 @@ class TodoPatch(BaseModel):
     startDate: IsoDay | None = None
     endDate: IsoDay | None = None
     tags: Tags | None = None
+    status: Status | None = None
+    completedDate: IsoDay | None = None
 
-    @field_validator("startDate", "endDate")
+    @field_validator("startDate", "endDate", "completedDate")
     @classmethod
     def _real_day(cls, value: str | None) -> str | None:
         return check_day(value)
@@ -204,6 +212,7 @@ class TodoCreate(TodoIn):
 class TodoOut(TodoIn):
     id: int
     createdAt: str
+    status: Status
 
 
 # --- Proyectos (/projects) ---------------------------------------------------------------

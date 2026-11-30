@@ -16,17 +16,18 @@ Complementa al [`README.md`](./README.md) (que es el índice del repositorio) y 
 | --- | --- | --- | --- |
 | Básico | `1-Basico` | **Cerrado** | Labs 01–09 y las prácticas finales Lab 10 (tareas) y Lab 10.1 (usuarios) |
 | Intermedio | `2-Intermedio` | **Cerrado** | Labs 11–19 en dos mitades (`.1` TalentHub, `.2` app de tareas/usuarios), Lab 20 (TalentHub final) y Lab 20.1 (refactor de TalentHub) |
-| Avanzado | `3-Avanzado` | **Sin empezar** | Solo `Lab 21`…`Lab 29` con su enunciado (`Lab NN.md`); no hay proyectos ni `package.json` |
-| Backend | `backend/` | Estable (esquema v5) | FastAPI + SQLite con `/users`, `/todos`, `/projects` |
+| Avanzado | `3-Avanzado` | **En curso** | Workspace `3-Avanzado/package.json` (`Lab 2[1-8]/*` y `Lab 30/*`, Angular 20.3, base = copia del Lab 10.1). Lab 21, 22, 23, 24, 26, 27 y 30 hechos (`gestionUsuarios`; el 26 parte de la copia del Lab 24, el 27 y el 30 de la del 26); el Lab 30 sustituye al Lab 25 (su enunciado estaba vacío y se retiró) y el Lab 28, duplicado del 27, también se retiró; **Lab 29 (práctica final, CRUD de tareas) hecho y autónomo**, copia del Lab 30 |
+| Backend | `backend/` | Estable (esquema v6) | FastAPI + SQLite con `/users`, `/todos`, `/projects` |
 
-Todo lo hecho está subido. Lo único fuera de lo normal: `backend/data/app.db` se subió **una vez, a petición expresa** con los datos de
+Los niveles Básico e Intermedio están subidos; el trabajo del Avanzado (Labs 21 a 30 y el backend v6) está **solo en local, sin commit** hasta que el usuario diga «sube». Lo único fuera de lo normal: `backend/data/app.db` se subió **una vez, a petición expresa** con los datos de
 las pruebas; no se sube por defecto (ver §5).
 
 ### Cifras finales de referencia (comprobadas con ejecuciones reales)
 
 | Proyecto | Pruebas | Notas |
 | --- | --- | --- |
-| `backend/` | 232 (pytest) | incluye migración v5 y servidor real con concurrencia |
+| `backend/` | 279 (pytest) | incluye migraciones v5 y v6 y servidor real con concurrencia |
+| `3-Avanzado/Lab 29/gestionUsuarios` | 300 (Karma) | 168 heredados del Lab 30 + 132 del módulo de tareas; `ng build` limpio, inicial 322,35 kB; sin `ng lint` |
 | `2-Intermedio/Lab 20/talenthub` | 322, 100 % de líneas | `ng lint` 0, 17 componentes OnPush, bundle inicial 319,62 kB |
 | `2-Intermedio/Lab 19/Lab 19.1/talenthub` | 271 | misma capa de datos que el Lab 20 |
 | `2-Intermedio/Lab 20.1/talenthub` | 322 | refactor: deuda 82→0, lint 42→0, arquitectura 24→0 (ver su `AUDIT.md`) |
@@ -46,7 +47,7 @@ las pruebas; no se sube por defecto (ver §5).
 ├── 2-Intermedio/    package.json con workspaces ["Lab 1[0-9]/Lab 1[0-9].*/*", "Lab 1[0-9]/*"]
 │                    → Lab 10/tareas y los Labs 11–19 comparten un node_modules
 │                    (Lab 20 y Lab 20.1 son AUTÓNOMOS, fuera del workspace)
-├── 3-Avanzado/      sin package.json todavía; solo Lab 21 … Lab 29 con su .md
+├── 3-Avanzado/      workspace (package.json con "Lab 2[1-8]/*" y "Lab 30/*"); Lab 21, 22, 23, 24, 26, 27, 30 y 29 (autónomo) hechos
 └── backend/         FastAPI + SQLite (app/, tests/, data/app.db, start.cmd / start.sh)
 ```
 
@@ -56,7 +57,7 @@ Convenciones que se han mantenido y conviene respetar:
    y el original **se conserva intacto**.
 2. **Cada lab parte del código del anterior**: se copia el proyecto con un nombre de paquete único (`talenthub-lab-NN`, porque los workspaces
    de npm no admiten nombres repetidos) y se sigue sobre la copia.
-3. **Las prácticas finales (10, 10.1, 20, 20.1 y, previsiblemente, 29) son entregables autónomos**: se instalan sin workspace
+3. **Las prácticas finales (10, 10.1, 20, 20.1 y 29) son entregables autónomos**: se instalan sin workspace
    (`npm install` en su carpeta; `node_modules` y `package-lock.json` propios).
 4. En un nivel con workspace: `ng new <nombre> --skip-install` dentro de `Lab NN` y `npm install` en la carpeta del nivel. En una final
    autónoma: `ng new` normal.
@@ -118,18 +119,18 @@ Sustituye a las APIs públicas para que los cambios **se guarden**. Documentaci�
 | Recurso | Campos / reglas relevantes |
 | --- | --- |
 | `/users` (empleados en TalentHub) | los de JSONPlaceholder + `role`, `skills` `[{name, level}]`, `available`, `projectId` (FK → projects, `ON DELETE SET NULL`), `hiredAt`. Regla: **no disponible ⇒ proyecto obligatorio**. Filtros `?role=&available=&projectId=&q=` |
-| `/todos` | `title`, `completed`, `userId` (**FK real → users, `ON DELETE CASCADE`**: borrar un usuario borra sus tareas), `priority` (v3), `description`, `startDate`, `endDate`, `tags` (v4) |
+| `/todos` | `title`, `completed`, `userId` (**FK real → users, `ON DELETE CASCADE`**: borrar un usuario borra sus tareas), `priority` (v3), `description`, `startDate`, `endDate`, `tags` (v4), `status` (`pending`\|`in-progress`\|`completed`\|`cancelled`), `completedDate` y prioridad `urgent` (v6; `completed` sigue y se sincroniza con `status` mediante un `CHECK`) |
 | `/projects` | `name`, `client`, `status` (`active`\|`paused`\|`completed`), `startDate`, `endDate`, `memberIds` (derivado de `users.projectId`). Filtros `?status=&q=`. Borrar un proyecto libera a su equipo (`project_id` NULL, `available` 1) |
 | Utilidades | `GET /health` → `{"status":"ok"}`; cabecera `X-Total-Count` expuesta por CORS para la paginación |
 
 Detalles que importan:
 
-- **Migraciones** con `PRAGMA user_version` (esquema actual **v5**); `USERS_SCHEMA_V4` se conserva para las pruebas de migración. La BD se
+- **Migraciones** con `PRAGMA user_version` (esquema actual **v6**); `USERS_SCHEMA_V4` se conserva para las pruebas de migración. La BD se
   siembra tabla a tabla (`RESOURCES` en `db.py`, orden projects → users → todos).
 - **Cambios siempre aditivos**: `PUT` conserva los campos no enviados, para no romper los Labs 10 y 10.1 de `1-Basico`. Antes de cada cambio
   se comprobó el contrato con esos dos labs.
 - **Hay que preguntar al usuario antes de añadir un recurso o un campo.** Aprobados hasta ahora: `priority` (v3), planificación (v4),
-  empleados y proyectos (v5).
+  empleados y proyectos (v5), estados y fecha de finalización de las tareas (v6, para el Lab 29).
 - **Dos trampas del servidor** que `TestClient` no detecta: la dependencia de BD debe ser `Depends(get_db, scope="function")` (si no, el
   commit va después de la respuesta y un cliente rápido lee datos viejos) y SQLite necesita `check_same_thread=False` (si no, peticiones
   simultáneas dan 500 sin cabeceras CORS, que el navegador muestra como «error de CORS»). Por eso existe `tests/test_live_server.py`
@@ -233,11 +234,12 @@ Solo enunciados. Observaciones sobre ellos (comprobadas al cerrar esta bitácora
 | 22 | `Lab 22.md` (1.092) | Componente anidado `UsuarioCard` dentro de `ListaUsuarios` | redactado como informe de lo ya hecho («Resumen de cambios») |
 | 23 | `Lab 23.md` (1.772) | Signals (`signal`, `computed`, `effect`), migrar servicios de RxJS | dice «esta práctica se realiza en Angular 21» |
 | 24 | `Lab 24.md` (4.274) | Migración a Reactive Forms | el más largo; teoría + 3 partes |
-| 25 | `Lab 25.md` | **vacío (0 líneas)** | pendiente de que el usuario lo aporte |
+| 25 | `Lab 25.md` | **retirado** | lo sustituye el Lab 30 (el enunciado estaba vacío) |
 | 26 | `Lab 26.md` (881) | Lazy loading en «Gestión de Usuarios» | análisis de bundles y DevTools |
-| 27 | `Lab 27.md` (559) | Desplegar en Docker/Podman | **casi idéntico al Lab 28** (28 omite la sección «Recursos adicionales») |
-| 28 | `Lab 28.md` (549) | Desplegar en Docker/Podman | ver arriba |
-| 29 | `Lab 29.md` (779) | **Práctica final:** CRUD de Tareas (modelo, servicio con Signals, lista con filtros, formulario, detalle, lazy, integración con usuarios) | requiere partir de «Gestión de Usuarios» y habla de Angular 21 |
+| 27 | `Lab 27.md` (559) | Desplegar en Docker/Podman | el Lab 28 era casi idéntico y se retiró |
+| 28 | `Lab 28.md` | **retirado** | duplicado del 27 |
+| 29 | `Lab 29.md` (779) | **Práctica final:** CRUD de Tareas (modelo, servicio con Signals, lista con filtros, formulario, detalle, lazy, integración con usuarios) | hecho; amplió el backend a v6 |
+| 30 | `Lab 30.md` (2.731 bytes) | Refactor de interfaces con herencia múltiple (`extends`) | sustituye al Lab 25; hecho |
 
 Todos los enunciados proceden de **otra solución** (hay rutas tipo `.labs/Revamping/…/gestion-usuarios-app`, nombres `ListaUsuarios`,
 `UsuarioService`, `NotificacionService`, `LoggerService`…). Como en los niveles anteriores: **adaptar lo mínimo y decirlo**.

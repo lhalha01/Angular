@@ -1,0 +1,67 @@
+:host { display: block; margin-top: 1.25rem; }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+
+  h2 { margin: 0; font-size: 1.15rem; }
+  .btn { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+}
+
+.estado { padding: 1rem 0 0; text-align: center; color: var(--muted); }
+
+.alerta {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: #f8d7da;
+  color: #842029;
+  text-align: center;
+}
+
+.resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0.9rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+
+  .vencidas { color: #b02a37; }
+}
+
+.progreso {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.progreso-barra { height: 100%; background: #198754; transition: width 0.3s; }
+
+.tasa { margin: 0.25rem 0 0.75rem; font-size: 0.85rem; color: var(--muted); }
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+.titulo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+.ver-todas { display: inline-block; margin-top: 0.75rem; }
