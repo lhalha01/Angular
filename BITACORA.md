@@ -16,11 +16,11 @@ Complementa al [`README.md`](./README.md) (que es el índice del repositorio) y 
 | --- | --- | --- | --- |
 | Básico | `1-Basico` | **Cerrado** | Labs 01–09 y las prácticas finales Lab 10 (tareas) y Lab 10.1 (usuarios) |
 | Intermedio | `2-Intermedio` | **Cerrado** | Labs 11–19 en dos mitades (`.1` TalentHub, `.2` app de tareas/usuarios), Lab 20 (TalentHub final) y Lab 20.1 (refactor de TalentHub) |
-| Avanzado | `3-Avanzado` | **En curso** | Workspace `3-Avanzado/package.json` (`Lab 2[1-8]/*` y `Lab 30/*`, Angular 20.3, base = copia del Lab 10.1). Lab 21, 22, 23, 24, 26, 27 y 30 hechos (`gestionUsuarios`; el 26 parte de la copia del Lab 24, el 27 y el 30 de la del 26); el Lab 30 sustituye al Lab 25 (su enunciado estaba vacío y se retiró) y el Lab 28, duplicado del 27, también se retiró; **Lab 29 (práctica final, CRUD de tareas) hecho y autónomo**, copia del Lab 30 |
+| Avanzado | `3-Avanzado` | **Cerrado** | Workspace `3-Avanzado/package.json` (`Lab 2[1-8]/*` y `Lab 30/*`, Angular 20.3, base = copia del Lab 10.1). Lab 21, 22, 23, 24, 26, 27 y 30 hechos (`gestionUsuarios`; el 26 parte de la copia del Lab 24, el 27 y el 30 de la del 26); el Lab 30 sustituye al Lab 25 (su enunciado estaba vacío y se retiró) y el Lab 28, duplicado del 27, también se retiró; **Lab 29 (práctica final, CRUD de tareas) hecho y autónomo**, copia del Lab 30 |
 | Backend | `backend/` | Estable (esquema v6) | FastAPI + SQLite con `/users`, `/todos`, `/projects` |
 
-Los niveles Básico e Intermedio están subidos; el trabajo del Avanzado (Labs 21 a 30 y el backend v6) está **solo en local, sin commit** hasta que el usuario diga «sube». Lo único fuera de lo normal: `backend/data/app.db` se subió **una vez, a petición expresa** con los datos de
-las pruebas; no se sube por defecto (ver §5).
+Todo el curso está subido a `main` (el Avanzado y el backend v6 en el commit `5c973ac`). Lo único fuera de lo normal: `backend/data/app.db` se subió
+**a petición expresa** (con los datos de las pruebas en `c03d4a4` y, ya migrada a v6, en `5c973ac`); no se sube por defecto (ver §5).
 
 ### Cifras finales de referencia (comprobadas con ejecuciones reales)
 
@@ -226,7 +226,8 @@ Los scripts de medida **no están en el repositorio** (vivían en una carpeta te
 
 ### 8.1 Qué hay hoy en `3-Avanzado`
 
-Solo enunciados. Observaciones sobre ellos (comprobadas al cerrar esta bitácora):
+Al redactar la preparación (§8.2–8.3) solo había enunciados; el nivel está ya **hecho y subido** (Labs 21–24, 26, 27, 29 y 30). Observaciones sobre los
+enunciados:
 
 | Lab | Enunciado | Tema | Observaciones |
 | --- | --- | --- | --- |
@@ -291,6 +292,7 @@ Todos los enunciados proceden de **otra solución** (hay rutas tipo `.labs/Revam
 | `1bc3b66` | Detección automática del backend en los Labs 10 y 10.1 de Básico |
 | `c03d4a4` | `backend/data/app.db` con los datos de las pruebas (subida puntual) |
 | `00724fc` | Comentarios de los Labs 11.1–18.1 alineados (la API es el backend local) |
+| `5c973ac` | Avanzado: Labs 21–24, 26, 27, 29 y 30; backend v6 (`status`, `completedDate`, prioridad `urgent`); baja de los enunciados 25 y 28 |
 
 ---
 
@@ -302,4 +304,6 @@ Todos los enunciados proceden de **otra solución** (hay rutas tipo `.labs/Revam
 - El bundle de TalentHub crece 0,8 kB por red con `@defer` (runtime de `@defer` ≈ 8,6 kB); está medido y explicado en el `AUDIT.md` del Lab 20.1.
 - Los scripts de medida de las evidencias no están versionados (§7); si se necesitan, recrearlos o decidir con el usuario si se guardan en el repo.
 - `Lab 20.1.md` y los enunciados del Avanzado son **del usuario**: no reescribirlos; cualquier corrección se documenta aparte.
+- **Avanzado sin recorrido manual en el navegador** (en especial el CRUD de tareas del Lab 29), sin capturas ni vídeo del Lab 29 y sin `ng lint` en
+  esos proyectos. La paginación del Lab 29 muestra un botón por página (34 con 200 tareas). Todo consta en el README del Lab 29.
 - Advertencia de Git en Windows «LF will be replaced by CRLF»: es solo de saltos de línea y no afecta a los commits.
